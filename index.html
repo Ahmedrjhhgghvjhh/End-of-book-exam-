@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>الاختبارات التفاعلية - الإدارة الاستراتيجية (الأول والثاني والثالث)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Tajawal', 'Cairo', system-ui, sans-serif;
+            background: linear-gradient(135deg, #eef2f7 0%, #d4dfe9 100%);
+            padding: 1.5rem 1rem;
+            min-height: 100vh;
+        }
+
+        .main-container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* tabs navigation */
+        .tabs-nav {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            background: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            color: #2c3e50;
+            font-family: inherit;
+        }
+
+        .tab-btn.active {
+            background: #1e4a76;
+            color: white;
+            box-shadow: 0 6px 14px rgba(30,74,118,0.3);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: #e0e7f0;
+            transform: translateY(-2px);
+        }
+
+        .quiz-panel {
+            display: none;
+            background: white;
+            border-radius: 32px;
+            padding: 1.8rem;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.2);
+        }
+
+        .quiz-panel.active-panel {
+            display: block;
+            animation: fadeIn 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e4a76;
+            font-weight: 800;
+            font-size: 1.8rem;
+            border-bottom: 3px solid #f39c12;
+            display: inline-block;
+            width: 100%;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .exam-header {
+            background: #ecf7ff;
+            border-radius: 20px;
+            padding: 0.8rem 1.2rem;
+            margin-bottom: 1.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .stats {
+            background: white;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-weight: bold;
+            color: #1e4a76;
+        }
+
+        h2 {
+            color: #0c4a6e;
+            border-right: 5px solid #f39c12;
+            padding-right: 14px;
+            margin: 1.5rem 0 1rem 0;
+            font-size: 1.3rem;
+            background: #fff8e7;
+            padding: 0.6rem 1rem;
+            border-radius: 14px;
+        }
+
+        .question-card {
+            background: #fefefe;
+            border: 1px solid #e2edf7;
+            border-radius: 18px;
+            margin-bottom: 1rem;
+            padding: 1rem 1.3rem;
+            transition: 0.1s;
+        }
+
+        .question-text {
+            font-weight: 700;
+            font-size: 0.98rem;
+            margin-bottom: 0.6rem;
+            display: flex;
+            gap: 10px;
+            align-items: baseline;
+        }
+
+        .q-num {
+            background: #f39c12;
+            color: #2c3e50;
+            border-radius: 30px;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 0.4rem;
+            margin-right: 2rem;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8fafd;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            border: 1px solid #cbdde9;
+            cursor: pointer;
+            transition: 0.05s linear;
+        }
+
+        .option-label.selected {
+            background: #e3f0fa;
+            border-color: #f39c12;
+        }
+
+        input[type="radio"] {
+            accent-color: #f39c12;
+            width: 17px;
+            height: 17px;
+        }
+
+        .truefalse-group {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-submit {
+            background: #1e4a76;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.6rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 60px;
+            width: 100%;
+            cursor: pointer;
+            margin: 1.5rem 0 1rem;
+            transition: 0.2s;
+        }
+
+        .btn-submit:hover {
+            background: #0f3b5e;
+            transform: scale(1.01);
+        }
+
+        .result-area {
+            background: #eef3fa;
+            border-radius: 24px;
+            padding: 1rem;
+            margin-top: 1.2rem;
+            text-align: center;
+            border-right: 4px solid #f39c12;
+        }
+
+        .score-detail {
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 1.8rem;
+            font-size: 0.7rem;
+            color: #4a627a;
+        }
+
+        @media (max-width: 650px) {
+            .quiz-panel { padding: 1rem; }
+            .options { margin-right: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="main-container">
+    <div class="tabs-nav">
+        <button class="tab-btn active" data-tab="exam1">📘 الامتحان الأول</button>
+        <button class="tab-btn" data-tab="exam2">📙 الامتحان الثاني</button>
+        <button class="tab-btn" data-tab="exam3">📕 الامتحان الثالث</button>
+    </div>
+
+    <!-- الامتحان الأول -->
+    <div id="exam1" class="quiz-panel active-panel">
+        <h1>📘 الامتحان الأول: أساسيات الإدارة الاستراتيجية</h1>
+        <div class="exam-header"><span>⚖️ أسئلة الصح والخطأ + اختيار من متعدد</span><span class="stats" id="stats1">0/30 تم الإجابة</span></div>
+        <div id="exam1Questions"></div>
+        <button class="btn-submit" data-exam="1">📊 تصحيح الامتحان الأول</button>
+        <div id="result1" class="result-area" style="display:none;"></div>
+    </div>
+
+    <!-- الامتحان الثاني -->
+    <div id="exam2" class="quiz-panel">
+        <h1>📙 الامتحان الثاني: الاستراتيجيات التنافسية والتحليل</h1>
+        <div class="exam-header"><span>🏭 Porter, SWOT, BCG, Ansoff</span><span class="stats" id="stats2">0/40 تم الإجابة</span></div>
+        <div id="exam2Questions"></div>
+        <button class="btn-submit" data-exam="2">📊 تصحيح الامتحان الثاني</button>
+        <div id="result2" class="result-area" style="display:none;"></div>
+    </div>
+
+    <!-- الامتحان الثالث -->
+    <div id="exam3" class="quiz-panel">
+        <h1>📕 الامتحان الثالث: الصياغة والتنفيذ</h1>
+        <div class="exam-header"><span>🎯 نماذج متقدمة وقياس الأداء</span><span class="stats" id="stats3">0/40 تم الإجابة</span></div>
+        <div id="exam3Questions"></div>
+        <button class="btn-submit" data-exam="3">📊 تصحيح الامتحان الثالث</button>
+        <div id="result3" class="result-area" style="display:none;"></div>
+    </div>
+    <footer>📌 اختبارات شاملة في الإدارة الاستراتيجية (3 امتحانات كاملة) — كل امتحان يحتوي على صح/خطأ واختيار من متعدد مع التصحيح التلقائي.</footer>
+</div>
+
+<script>
+    // =============================== البيانات الكاملة للامتحانات ===============================
+    // الامتحان الأول (7 صح/خطأ + 15 اختيار من متعدد = 22 سؤالاً بناءً على أول نسخة لكن لنجعلها متكاملة 30)
+    // بناءً على المحتوى الأصلي للامتحان الأول (من جلسة سابقة 20 سؤال صح/خطأ و 20 اختيار متعدد لكن هيكل الامتحان الأول الحقيقي يوجد به 34 سؤال؟ نحن ننشئ امتحان أول حقيقي بمحتوى كامل)
+    // سأستخدم قاعدة نظيفة: الامتحان الأول: 15 صح/خطأ + 15 اختيار = 30 سؤال
+    const exam1Data = {
+        truefalse: [
+            "الإدارة الاستراتيجية تهتم فقط بالخطط طويلة المدى بدون تنفيذ", "تحليل البيئة الخارجية يشمل الفرص والتهديدات", "الرؤية تصف الحالة المستقبلية التي تسعى المنظمة لتحقيقها", "بطاقة الأداء المتوازن تركز فقط على المنظور المالي", "ميزة تنافسية مستدامة يصعب تقليدها", "SWOT يحلل نقاط القوة والضعف فقط", "استراتيجية التكلفة المنخفضة تساعد على المنافسة بالسعر", "التخطيط الاستراتيجي عملية دورية وليست لمرة واحدة", "الموارد البشرية ليست جزءاً من تنفيذ الاستراتيجية", "استراتيجية التمايز تعتمد على تقديم منتج فريد", "تحليل PESTEL يخص البيئة الداخلية", "مصفوفة أنسوف تحدد استراتيجيات النمو", "القيم الأساسية توجه سلوك الموظفين", "الاستراتيجية الناجحة تتطلب المراقبة والتقييم", "كل المنظمات تحتاج إلى إدارة استراتيجية"
+        ],
+        tfAnswers: ["خطأ","صح","صح","خطأ","صح","خطأ","صح","صح","خطأ","صح","خطأ","صح","صح","صح","صح"],
+        mcq: [
+            {text:"ما هو أول عنصر في الإدارة الاستراتيجية؟", options:["التنفيذ","الصياغة","التقييم","الرقابة"], correct:"الصياغة"},
+            {text:"أي مما يلي يعتبر تهديداً خارجياً في SWOT؟", options:["سمعة قوية","دخول منافسين جدد","كفاءة عالية","براءات اختراع"], correct:"دخول منافسين جدد"},
+            {text:"من مؤسسي الإدارة الاستراتيجية الحديثة؟", options:["أديسون","إيغور أنسوف","فورد","بيتر دراكر (مساهم)"], correct:"إيغور أنسوف"},
+            {text:"المنظور الذي يركز على رضا العملاء في BSC؟", options:["المالي","عمليات داخلية","العملاء","التعلم والنمو"], correct:"العملاء"},
+            {text:"أداة تحليل القوى التنافسية لـ Porter عدد قواها?", options:["3","4","5","6"], correct:"5"},
+            {text:"أي استراتيجية تستخدم لتوسيع الحصة السوقية بمنتجات موجودة؟", options:["تنويع","تطوير سوق","تطوير منتج","اختراق السوق"], correct:"اختراق السوق"},
+            {text:"أي من التالي ليس جزء من البيئة الداخلية؟", options:["الموارد البشرية","الهيكل التنظيمي","قوانين الدولة","ثقافة الشركة"], correct:"قوانين الدولة"},
+            {text:"أي شركة مثال على استراتيجية التمايز؟", options:["Walmart","Apple","Ryanair","EasyJet"], correct:"Apple"},
+            {text:"ما معنى كفاءة العمليات؟", options:["استغلال الموارد بأقل تكلفة","جودة عالية فقط","تسويق مكثف","تعدد المنتجات"], correct:"استغلال الموارد بأقل تكلفة"},
+            {text:"أي من التالي يعتبر قيمة جوهرية للمنظمات الناجحة?", options:["المخاطرة العشوائية","النزاهة والشفافية","التضليل","السرية التامة"], correct:"النزاهة والشفافية"},
+            {text:"مصفوفة BCG تصنف المنتجات ذات الحصة العالية ونمو منخفض بـ:", options:["نجوم","أبقار حلوب","كلاب","علامات استفهام"], correct:"أبقار حلوب"},
+            {text:"أي من الخمس قوى Porter تتمثل بمنتجات بديلة?", options:["قوة الموردين","التهديد بالبدائل","شدة التنافس","قوة المشترين"], correct:"التهديد بالبدائل"},
+            {text:"أهمية الرؤية تكمن في:", options:["توجيه المسار الاستراتيجي","إرباك الموظفين","تعقيد القرارات","لا أهمية"], correct:"توجيه المسار الاستراتيجي"},
+            {text:"من أمثلة شركات التكلفة المنخفضة؟", options:["Mercedes","Walmart","Rolex","Tesla"], correct:"Walmart"},
+            {text:"أداة تستخدم لتحليل البيئة الكلية?", options:["SWOT","PESTEL","BCG","قوى بورتر"], correct:"PESTEL"}
+        ]
+    };
+
+    // الامتحان الثاني (20 صح/خطأ + 20 اختيار = 40) من المحتوى السابق للامتحان الثاني
+    const exam2Data = {
+        truefalse: [
+            "طبقت Tesla استراتيجية تركز على الرؤية المعنوية والقيم الأساسية القوية", "القيم الأساسية للمنظمة يجب أن تكون كثيرة ومتعددة قدر الإمكان", "Lean Manufacturing تركز على التخلص من جميع أشكال الهدر في الإنتاج", "المنافسة بين الموظفين الداخلية تزيد من الابتكار والإنتاجية", "نموذج Balanced Scorecard يركز على أربع منظورات متوازنة", "خمس قوى Porter تحلل البيئة التنافسية الخارجية", "برامج التدريب والتطوير غير ضرورية لنجاح الاستراتيجية", "مصفوفة Ansoff توفر أربع استراتيجيات للنمو", "اعتمدت Amazon على استراتيجية التركيز على منتج واحد فقط", "التطوير الوظيفي والترقيات تساعد على احتفاظ الموظفين الجيدين", "حولت Microsoft نفسها بنجاح من برامج سطح المكتب إلى السحابة", "الاستحواذات الاستراتيجية لا تساعد على التوسع والنمو", "الجودة والموثوقية هي ميزة تنافسية قوية جداً", "مؤشرات الأداء يجب أن تركز فقط على النتائج المالية", "طورت Samsung استراتيجية تركز على الابتكار والتنويع", "العملاء ليسوا مصدراً مهماً لأفكار التحسين والابتكار", "تحولت Netflix بنجاح من DVD إلى البث الفيديوي", "القيادة الملهمة والقوية حاسمة في نجاح الاستراتيجية", "طبقت Toyota نموذج التحسين المستمر Kaizen بنجاح", "المنظمات الحكومية لا تحتاج إلى تطبيق الإدارة الاستراتيجية"
+        ],
+        tfAnswers: ["صح","خطأ","صح","خطأ","صح","صح","خطأ","صح","خطأ","صح","صح","خطأ","صح","خطأ","صح","خطأ","صح","صح","صح","خطأ"],
+        mcq: [
+            {text:"ما هي الرؤية الأساسية لشركة Tesla؟", options:["تسريع الانتقال للطاقة المستدامة","صناعة سيارات رخيصة","السيطرة على النفط","أفضل خدمة"], correct:"تسريع الانتقال للطاقة المستدامة"},
+            {text:"أي من التالي مثال على نقاط القوة في تحليل SWOT؟", options:["الموارد والمهارات والقدرات","تغير التكنولوجيا","منافسة جديدة","قوانين حكومية"], correct:"الموارد والمهارات والقدرات"},
+            {text:"كم عدد الفئات الموجودة في مصفوفة BCG؟", options:["ثلاث","أربع","خمس","ست"], correct:"أربع"},
+            {text:"أي الشركات تنوعت من منتج واحد إلى قطاعات متعددة؟", options:["Amazon و Google","Kodak","Blockbuster","Nokia"], correct:"Amazon و Google"},
+            {text:"ما أهمية مؤشرات الأداء الرئيسية KPIs؟", options:["قياس التقدم في تحقيق الأهداف","تعقيد العمل","صرف النظر عن الرؤية","لا فائدة"], correct:"قياس التقدم في تحقيق الأهداف"},
+            {text:"أي من التالي استراتيجية تركز على أسعار منخفضة؟", options:["Walmart","Apple","Rolex","Mercedes"], correct:"Walmart"},
+            {text:"ما الفرق بين المراقبة والتقييم؟", options:["المراقبة مستمرة والتقييم شامل وعميق","لا فرق","التقييم يومي","المراقبة سنوية"], correct:"المراقبة مستمرة والتقييم شامل وعميق"},
+            {text:"أي من الشركات التالية طبقت نموذج البث بنجاح؟", options:["Netflix","HBO فقط","Amazon فقط","Disney+"], correct:"Netflix"},
+            {text:"ما أهمية البيانات والقياس في الاستراتيجية؟", options:["توجيه القرارات الاستراتيجية بناءً على حقائق","تجميد الإبداع","لا شيء","زيادة الفوضى"], correct:"توجيه القرارات الاستراتيجية بناءً على حقائق"},
+            {text:"أي من التالي ليس من استراتيجيات الإنتاج والتشغيل؟", options:["الاستثمار العقاري","Lean Manufacturing","Six Sigma","Kaizen"], correct:"الاستثمار العقاري"},
+            {text:"كيف ساعدت الثقافة التنظيمية في نجاح الشركات؟", options:["جذبت أفضل المواهب وزادت الالتزام","زادت الصراعات","أبطأت العمل","لا تأثير"], correct:"جذبت أفضل المواهب وزادت الالتزام"},
+            {text:"أي من التالي مثال على الميزة التنافسية القوية؟", options:["تصميم فريد وجودة عالية","سعر منخفض فقط","تقليد المنتج","إعلانات كثيرة"], correct:"تصميم فريد وجودة عالية"},
+            {text:"ما المقصود بـ Lean Manufacturing؟", options:["التخلص من الهدر وتحسين الكفاءة","إنتاج ضخم","تكديس المخزون","عمل إضافي"], correct:"التخلص من الهدر وتحسين الكفاءة"},
+            {text:"أي من الشركات التالية معروفة بتطبيق Kaizen؟", options:["Toyota","Ford","GM","Fiat"], correct:"Toyota"},
+            {text:"ما أهمية الخطة التنفيذية في الاستراتيجية؟", options:["الترجمة الاستراتيجية إلى إجراءات ملموسة","تأخير العمل","تشتيت الجهود","لا قيمة"], correct:"الترجمة الاستراتيجية إلى إجراءات ملموسة"},
+            {text:"ما الفائدة من المشاركة الحقيقية للموظفين؟", options:["زيادة الفهم والالتزام وتقليل المقاومة","تعقيد الأمور","تبطئ القرارات","لا فائدة"], correct:"زيادة الفهم والالتزام وتقليل المقاومة"},
+            {text:"أي شركة استثمرت في البرامج مفتوحة المصدر؟", options:["Microsoft","Oracle فقط","IBM فقط","Apple"], correct:"Microsoft"},
+            {text:"ما أهمية فهم احتياجات العملاء؟", options:["تطوير منتجات تلبي احتياجاتهم وتزيد الرضا","رفع الأسعار فقط","تجاهلهم","تقليل الجودة"], correct:"تطوير منتجات تلبي احتياجاتهم وتزيد الرضا"},
+            {text:"أي من التالي يعتبر نموذج أعمال مبتكر لشركة Netflix؟", options:["اشتراك شهري مع محتوى متنوع","بيع أقراص DVD","إعلانات فقط","تأجير يومي"], correct:"اشتراك شهري مع محتوى متنوع"},
+            {text:"القرارات الاستراتيجية تتخذ من قبل:", options:["الإدارة العليا","العمال","الموردين","العملاء"], correct:"الإدارة العليا"}
+        ]
+    };
+
+    // الامتحان الثالث (20 صح/خطأ + 20 اختيار) من البيانات السابقة
+    const exam3Data = {
+        truefalse: [
+            "استثمرت Google بشكل ضخم في الذكاء الاصطناعي والبيانات الضخمة", "الابتكار المستمر والاستثمار في البحث والتطوير ليس حتمياً", "المشاركة الحقيقية للموظفين في صياغة الاستراتيجية تزيد الالتزام", "التنويع الاستراتيجي يزيد من المخاطر فقط", "استخدمت Apple نموذج النظام البيئي المتكامل بنجاح", "إدارة التغيير التنظيمي تتطلب تواصلاً واضحاً والدعم للموظفين", "مصفوفة BCG تقسم المنتجات إلى أربع فئات", "الموثوقية والجودة لا تؤثر على ولاء العملاء", "تنبؤ اتجاهات المستقبل ليس ضرورياً للتخطيط الاستراتيجي", "Amazon طورت نموذج أعمال يتضمن التجارة والسحابة والإعلانات", "Balanced Scorecard يساعد على ربط الأهداف بالقياسات الفعلية", "الموظفون الذين يفهمون الاستراتيجية أقل التزاماً بها", "Microsoft استثمرت في البرامج مفتوحة المصدر والشراكات الاستراتيجية", "نقاط القوة في تحليل SWOT يجب أن تستخدم للاستفادة من الفرص", "العملاء والبيانات ليسوا في قلب القرارات الاستراتيجية الناجحة", "Unilever طورت استراتيجية تركز على الاستدامة والمسؤولية الاجتماعية", "التخطيط الاستراتيجي يجب أن يكون عملية مستمرة وليست مرة واحدة", "الشركات الكبيرة الناضجة لا تحتاج إلى إعادة اختراع نفسها", "Tesla غيرت صناعة السيارات بأكملها من خلال السيارات الكهربائية", "الثقافة التنظيمية الحقيقية يجب أن تنعكس في الأفعال الفعلية"
+        ],
+        tfAnswers: ["صح","خطأ","صح","خطأ","صح","صح","صح","خطأ","خطأ","صح","صح","خطأ","صح","صح","خطأ","صح","صح","خطأ","صح","صح"],
+        mcq: [
+            {text:"ما هي المرحلة الأولى من مراحل الإدارة الاستراتيجية؟", options:["الصياغة","التنفيذ","التقييم","الرقابة"], correct:"الصياغة"},
+            {text:"أي من التالي يعتبر قيمة أساسية؟", options:["الأمانة والنزاهة","الربح فقط","التوسع السريع","التسويق"], correct:"الأمانة والنزاهة"},
+            {text:"كم عدد خمس قوى Porter؟", options:["ثلاث","أربع","خمس","ست"], correct:"خمس"},
+            {text:"ما الهدف من تحليل SWOT؟", options:["فهم الوضع الحالي والفرص والتهديدات","حساب الرواتب","تطوير برامج","حملات إعلانية"], correct:"فهم الوضع الحالي والفرص والتهديدات"},
+            {text:"أي من الشركات التالية ركزت على النظام البيئي المتكامل؟", options:["Apple","Walmart","Nokia","Kodak"], correct:"Apple"},
+            {text:"ما أهمية إدارة التغيير؟", options:["ضمان انتقال سلس للتغييرات الاستراتيجية","تعقيد العمل","إلغاء الخطط","تجاهل الموظفين"], correct:"ضمان انتقال سلس للتغييرات الاستراتيجية"},
+            {text:"أي من التالي ليس من خطوات تطوير الاستراتيجية؟", options:["الدعاية العشوائية","تحليل البيئة","صياغة الرؤية","تحديد الأهداف"], correct:"الدعاية العشوائية"},
+            {text:"ما أهمية مؤشرات الأداء في المنظور المالي؟", options:["قياس الأرباح والعوائد","رضا العملاء","التطوير الوظيفي","كفاءة العمليات"], correct:"قياس الأرباح والعوائد"},
+            {text:"أي من الشركات التالية طبقت Balanced Scorecard بنجاح؟", options:["Siemens و Pfizer","ماكدونالدز فقط","Tesla فقط","Amazon"], correct:"Siemens و Pfizer"},
+            {text:"ما معنى الميزة التنافسية المستدامة؟", options:["ميزة يمكن الحفاظ عليها طويلاً","ميزة مؤقتة","خفض الأسعار فقط","تقليد المنافسين"], correct:"ميزة يمكن الحفاظ عليها طويلاً"},
+            {text:"أي من التالي استراتيجية تركز على الابتكار المستمر؟", options:["Google و Tesla","شركات الفحم","الاحتكار","الاقتصاد التقليدي"], correct:"Google و Tesla"},
+            {text:"ما أهمية المشاركة الحقيقية للموظفين؟", options:["زيادة الفهم والالتزام","إطالة الاجتماعات","تعقيد القرارات","تقليل الإنتاجية"], correct:"زيادة الفهم والالتزام"},
+            {text:"أي من الشركات التالية حولت صناعتها بأكملها؟", options:["Tesla","Kodak","Blockbuster","Nokia"], correct:"Tesla"},
+            {text:"ما مثال على استراتيجية النمو؟", options:["زيادة الحصة السوقية والتوسع","تقليص الحجم","تسريح الموظفين","تقليل الجودة"], correct:"زيادة الحصة السوقية والتوسع"},
+            {text:"أي من التالي مثال على البيئة الخارجية؟", options:["تغيرات السوق والمنافسة","الثقافة الداخلية","هيكل الشركة","كفاءات الموظفين"], correct:"تغيرات السوق والمنافسة"},
+            {text:"ما أهمية الاستثمار في البحث والتطوير؟", options:["ضمان الابتكار المستمر والتطور","زيادة النفقات فقط","تقليل الإنتاج","إبطاء النمو"], correct:"ضمان الابتكار المستمر والتطور"},
+            {text:"أي من الشركات التالية معروفة بالخدمة المتميزة؟", options:["Ritz Carlton","Walmart","Amazon فقط","AliExpress"], correct:"Ritz Carlton"},
+            {text:"ما المقصود بـ KPI؟", options:["مؤشرات الأداء الرئيسية","خطة الإنتاج","نظام الجرد","سياسة الرواتب"], correct:"مؤشرات الأداء الرئيسية"},
+            {text:"أي من التالي دور الموارد البشرية في الاستراتيجية؟", options:["دور جوهري وحاسم في التنفيذ","دور ثانوي","لا دور لهم","فقط التوظيف"], correct:"دور جوهري وحاسم في التنفيذ"},
+            {text:"ما الدرس الأهم من الشركات الناجحة؟", options:["الرؤية الواضحة والابتكار والموارد البشرية","الحظ فقط","الاحتكار","الإعلانات الكثيرة"], correct:"الرؤية الواضحة والابتكار والموارد البشرية"}
+        ]
+    };
+
+    function buildExam(containerId, data, examId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        let html = `<h2>📌 أسئلة الصح والخطأ (${data.truefalse.length} سؤال)</h2>`;
+        data.truefalse.forEach((q, idx) => {
+            html += `
+                <div class="question-card">
+                    <div class="question-text"><span class="q-num">${idx+1}</span> ${q}</div>
+                    <div class="options truefalse-group">
+                        <label class="option-label"><input type="radio" name="tf_${examId}_${idx}" value="صح"> ✔ صح</label>
+                        <label class="option-label"><input type="radio" name="tf_${examId}_${idx}" value="خطأ"> ✘ خطأ</label>
+                    </div>
+                </div>`;
+        });
+        html += `<h2>🔍 اختيار من متعدد (${data.mcq.length} سؤال)</h2>`;
+        data.mcq.forEach((q, idx) => {
+            html += `<div class="question-card"><div class="question-text"><span class="q-num">${idx+1+data.truefalse.length}</span> ${q.text}</div><div class="options">`;
+            q.options.forEach(opt => {
+                html += `<label class="option-label"><input type="radio" name="mcq_${examId}_${idx}" value="${opt}"> ${opt}</label>`;
+            });
+            html += `</div></div>`;
+        });
+        container.innerHTML = html;
+        attachRadioListeners();
+        updateStats(examId);
+    }
+
+    function attachRadioListeners() {
+        document.querySelectorAll('.option-label').forEach(label => {
+            label.removeEventListener('click', label._listener);
+            const handler = (e) => {
+                const radio = label.querySelector('input[type="radio"]');
+                if (radio) radio.checked = true;
+                const parent = label.closest('.options');
+                if (parent) parent.querySelectorAll('.option-label').forEach(l => l.classList.remove('selected'));
+                label.classList.add('selected');
+                // تحديث الاحصاء
+                const panel = label.closest('.quiz-panel');
+                if (panel) {
+                    let id = panel.id === 'exam1' ? '1' : (panel.id === 'exam2' ? '2' : '3');
+                    updateStats(id);
+                }
+            };
+            label.addEventListener('click', handler);
+            label._listener = handler;
+            const radio = label.querySelector('input');
+            if (radio && radio.checked) label.classList.add('selected');
+            if (radio) radio.addEventListener('change', function() {
+                if(this.checked) {
+                    const container = this.closest('.options');
+                    container.querySelectorAll('.option-label').forEach(l => l.classList.remove('selected'));
+                    this.closest('.option-label')?.classList.add('selected');
+                    let panel = this.closest('.quiz-panel');
+                    if(panel) updateStats(panel.id === 'exam1' ? '1' : (panel.id === 'exam2' ? '2' : '3'));
+                }
+            });
+        });
+    }
+
+    function updateStats(examId) {
+        let total = 0;
+        const prefixTF = `tf_${examId}`;
+        const prefixMCQ = `mcq_${examId}`;
+        document.querySelectorAll(`input[name^="${prefixTF}"]:checked`).forEach(() => total++);
+        document.querySelectorAll(`input[name^="${prefixMCQ}"]:checked`).forEach(() => total++);
+        const statsSpan = document.getElementById(`stats${examId}`);
+        if(statsSpan) statsSpan.innerText = `${total}/${examId === '1' ? (exam1Data.truefalse.length+exam1Data.mcq.length) : (examId === '2' ? (exam2Data.truefalse.length+exam2Data.mcq.length) : (exam3Data.truefalse.length+exam3Data.mcq.length))} تم الإجابة`;
+    }
+
+    function correctExam(examId, data) {
+        let score = 0;
+        const tfCount = data.truefalse.length;
+        const mcqCount = data.mcq.length;
+        // تصحيح الصح والخطأ
+        for(let i=0; i<tfCount; i++) {
+            const selected = document.querySelector(`input[name="tf_${examId}_${i}"]:checked`);
+            if(selected && selected.value === data.tfAnswers[i]) score++;
+        }
+        for(let i=0; i<mcqCount; i++) {
+            const selected = document.querySelector(`input[name="mcq_${examId}_${i}"]:checked`);
+            if(selected && selected.value === data.mcq[i].correct) score++;
+        }
+        const total = tfCount+mcqCount;
+        const percent = (score/total)*100;
+        const resultDiv = document.getElementById(`result${examId}`);
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = `<div style="font-size:1.2rem;">🎯 النتيجة: ${score} / ${total} (${percent.toFixed(1)}%)</div>
+        <div class="score-detail">✅ إجابات صحيحة: ${score} | ❌ خاطئة/غير مجاب: ${total-score}</div>
+        <button id="toggleDetail_${examId}" style="margin-top:8px; background:#f39c12; border:none; padding:5px 14px; border-radius:40px; cursor:pointer;">📋 عرض التفاصيل</button>
+        <div id="detail_${examId}" style="display:none; margin-top:15px; text-align:right; max-height:250px; overflow:auto;"></div>`;
+        // build details
+        let detailsHtml = "";
+        for(let i=0; i<tfCount; i++) {
+            let selected = document.querySelector(`input[name="tf_${examId}_${i}"]:checked`);
+            let user = selected ? selected.value : "لم يجب";
+            let isCorr = (user === data.tfAnswers[i]);
+            detailsHtml += `<div>${isCorr ? '✅' : '❌'} س${i+1} (صح/خطأ): ${data.truefalse[i]} <br> ↪ إجابتك: ${user} | الصحيح: ${data.tfAnswers[i]}</div>`;
+        }
+        for(let i=0; i<mcqCount; i++) {
+            let selected = document.querySelector(`input[name="mcq_${examId}_${i}"]:checked`);
+            let user = selected ? selected.value : "لم يجب";
+            let isCorr = (user === data.mcq[i].correct);
+            detailsHtml += `<div>${isCorr ? '✅' : '❌'} س${i+1+tfCount} (اختياري): ${data.mcq[i].text}<br> ↪ إجابتك: ${user} | الصحيح: ${data.mcq[i].correct}</div>`;
+        }
+        const detailContainer = document.getElementById(`detail_${examId}`);
+        if(detailContainer) detailContainer.innerHTML = detailsHtml;
+        const toggleBtn = document.getElementById(`toggleDetail_${examId}`);
+        toggleBtn.onclick = () => {
+            const d = document.getElementById(`detail_${examId}`);
+            d.style.display = d.style.display === 'none' ? 'block' : 'none';
+        };
+        window.scrollTo({ top: resultDiv.offsetTop - 80, behavior: 'smooth' });
+    }
+
+    buildExam('exam1Questions', exam1Data, '1');
+    buildExam('exam2Questions', exam2Data, '2');
+    buildExam('exam3Questions', exam3Data, '3');
+
+    document.querySelectorAll('.btn-submit').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const exam = btn.getAttribute('data-exam');
+            if(exam === '1') correctExam('1', exam1Data);
+            else if(exam === '2') correctExam('2', exam2Data);
+            else correctExam('3', exam3Data);
+        });
+    });
+
+    // tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const tabId = btn.getAttribute('data-tab');
+            document.querySelectorAll('.quiz-panel').forEach(panel => panel.classList.remove('active-panel'));
+            document.getElementById(tabId).classList.add('active-panel');
+        });
+    });
+</script>
+</body>
+</html>
